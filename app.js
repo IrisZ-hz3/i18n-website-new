@@ -10,8 +10,8 @@ const shops = [
     types: ["milk", "fruit"],
     vibe: "polished",
     image: "https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?auto=format&fit=crop&w=700&q=80",
-    desc: "Fresh fruit teas, brown sugar milk, and a clean pickup flow near the mall.",
-    bestFor: "brown sugar boba milk",
+    descKey: "shops.sunright.description",
+    bestForKey: "shops.sunright.bestFor",
     updated: "2026-04-20T17:00:00-07:00",
   },
   {
@@ -25,8 +25,8 @@ const shops = [
     types: ["milk", "cheese"],
     vibe: "classic",
     image: "https://images.unsplash.com/photo-1558234469-50fc184d1cc9?auto=format&fit=crop&w=700&q=80",
-    desc: "A rich milk tea stop with pudding, honey boba, and comfort-order energy.",
-    bestFor: "iced milk drink with honey boba",
+    descKey: "shops.half.description",
+    bestForKey: "shops.half.bestFor",
     updated: "2026-03-29T12:15:00-07:00",
   },
   {
@@ -40,8 +40,8 @@ const shops = [
     types: ["milk", "cheese"],
     vibe: "destination",
     image: "https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=700&q=80",
-    desc: "Creamy house specials and long lines that make sense if you are already heading east.",
-    bestFor: "Oreo brulee green milk tea",
+    descKey: "shops.omomo.description",
+    bestForKey: "shops.omomo.bestFor",
     updated: "2026-04-05T10:30:00-07:00",
   },
   {
@@ -55,8 +55,8 @@ const shops = [
     types: ["fruit"],
     vibe: "bright",
     image: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=700&q=80",
-    desc: "Pineapple, passionfruit, and lighter teas for hot afternoons on Main Street.",
-    bestFor: "signature fruit tea",
+    descKey: "shops.yiFang.description",
+    bestForKey: "shops.yiFang.bestFor",
     updated: "2026-04-16T09:00:00-07:00",
   },
   {
@@ -70,8 +70,8 @@ const shops = [
     types: ["milk", "fruit"],
     vibe: "tea-forward",
     image: "https://images.unsplash.com/photo-1525385133512-2f3bdd039054?auto=format&fit=crop&w=700&q=80",
-    desc: "Freshly brewed tea, balanced sweetness, and a calmer choice for serious tea people.",
-    bestFor: "dong ding oolong milk tea",
+    descKey: "shops.chicha.description",
+    bestForKey: "shops.chicha.bestFor",
     updated: "2026-02-12T15:45:00-08:00",
   },
   {
@@ -85,8 +85,8 @@ const shops = [
     types: ["cheese", "fruit"],
     vibe: "playful",
     image: "https://images.unsplash.com/photo-1595424441854-ef742e8f5359?auto=format&fit=crop&w=700&q=80",
-    desc: "Creative fruit blends, salty cream, and the best option when the group cannot agree.",
-    bestFor: "mango pomelo sago",
+    descKey: "shops.oddOneOut.description",
+    bestForKey: "shops.oddOneOut.bestFor",
     updated: "2026-04-22T18:20:00-07:00",
   },
 ];
@@ -108,14 +108,24 @@ const els = {
   dialog: document.querySelector("#detailsDialog"),
   dialogContent: document.querySelector("#dialogContent"),
   closeDialog: document.querySelector("#closeDialog"),
+  updatedChip: document.querySelector("#updatedChip"),
 };
 
 async function loadLocale(nextLocale) {
   locale = nextLocale;
-  const response = await fetch(`locales/${nextLocale}.json`);
-  messages = await response.json();
+  const baseResponse = await fetch("en_US.json");
+  const baseMessages = await baseResponse.json();
+
+  if (nextLocale === "en_US") {
+    messages = baseMessages;
+  } else {
+    const localeResponse = await fetch(`locales/${nextLocale}.json`);
+    const localeMessages = await localeResponse.json();
+    messages = { ...baseMessages, ...localeMessages };
+  }
 
   document.documentElement.lang = nextLocale;
+  document.title = t("app.meta.title");
   // Intentional bug: direction is never updated for RTL languages.
 
   document.querySelectorAll("[data-i18n]").forEach((node) => {
@@ -123,11 +133,19 @@ async function loadLocale(nextLocale) {
     if (messages[key]) node.textContent = messages[key];
   });
 
+  document.querySelectorAll("[data-i18n-attr]").forEach((node) => {
+    node.dataset.i18nAttr.split(",").forEach((pair) => {
+      const [attr, key] = pair.split(":");
+      if (messages[key]) node.setAttribute(attr, messages[key]);
+    });
+  });
+
   render();
 }
 
-function t(key) {
-  return messages[key] || key;
+function t(key, values = {}) {
+  const template = messages[key] || key;
+  return template.replace(/\{(\w+)\}/g, (_, token) => values[token] ?? `{${token}}`);
 }
 
 function getFilters() {
@@ -163,8 +181,9 @@ function score(shop) {
 function render() {
   els.ratingValue.textContent = `${Number(els.rating.value).toFixed(1)}+`;
   const matches = getMatches();
-  els.resultCount.textContent = `${matches.length} shops found`;
-  els.sortButton.textContent = sortMode === "match" ? "Sort: Best Match" : sortMode === "rating" ? "Sort: Rating" : "Sort: Distance";
+  els.resultCount.textContent = t("results.count", { count: matches.length });
+  els.sortButton.textContent = t("sort.button", { sortLabel: t(`sort.mode.${sortMode}`) });
+  els.updatedChip.textContent = t("hero.updatedChip", { date: "April 26, 2026" });
 
   els.shopGrid.innerHTML = matches.map((shop) => createCard(shop)).join("");
   document.querySelectorAll("[data-shop-id]").forEach((button) => {
@@ -173,29 +192,32 @@ function render() {
 }
 
 function createCard(shop) {
+  // Locale-sensitive: this is intentionally hard-coded to en-US for QA.
   const updated = new Date(shop.updated).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
+  const distance = t("units.distanceMiles", { distance: shop.distance });
+  const price = `$${shop.price.toFixed(2)}`;
 
   return `
     <article class="shop-card">
-      <img src="${shop.image}" alt="${shop.name} drink photo">
+      <img src="${shop.image}" alt="${t("shop.imageAlt", { shopName: shop.name })}">
       <div class="shop-body">
         <div class="shop-meta">
           <span>★ ${shop.rating.toFixed(1)}</span>
           <span>•</span>
-          <span>${shop.distance} miles away</span>
-          <span class="status">Open now</span>
+          <span>${distance}</span>
+          <span class="status">${t("shop.status.openNow")}</span>
         </div>
         <h3 title="${shop.name}">${shop.name}</h3>
-        <p class="shop-desc">${shop.desc}</p>
+        <p class="shop-desc">${t(shop.descKey)}</p>
         <div class="card-footer">
-          <span class="price">$${shop.price.toFixed(2)} avg</span>
-          <button class="details-button" type="button" data-shop-id="${shop.id}">Details</button>
+          <span class="price">${t("shop.priceAverage", { price })}</span>
+          <button class="details-button" type="button" data-shop-id="${shop.id}">${t("shop.detailsButton")}</button>
         </div>
-        <small>Last updated ${updated}</small>
+        <small>${t("shop.lastUpdated", { date: updated })}</small>
       </div>
     </article>
   `;
@@ -208,10 +230,14 @@ function openDetails(shopId) {
   els.dialogContent.innerHTML = `
     <h2>${shop.name}</h2>
     <p class="dialog-facts">
-      Best for ${shop.bestFor}. Typical ticket is $${shop.price.toFixed(2)} USD.
-      Located at ${shop.address}. Rating: ${shop.rating.toFixed(1)} stars.
+      ${t("dialog.shopFacts", {
+        bestFor: t(shop.bestForKey),
+        price: `$${shop.price.toFixed(2)} USD`,
+        address: shop.address,
+        rating: shop.rating.toFixed(1),
+      })}
     </p>
-    <button class="primary-link" type="button">Add to my weekend plan</button>
+    <button class="primary-link" type="button">${t("dialog.addToPlanButton")}</button>
   `;
   els.dialog.showModal();
 }
@@ -229,4 +255,4 @@ els.sortButton.addEventListener("click", () => {
   render();
 });
 
-loadLocale("en");
+loadLocale("en_US");
