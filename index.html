@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Boba Range Finder</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="topbar" aria-label="Primary navigation">
+        <a class="brand" href="#" data-i18n="brand">Boba Range Finder</a>
+        <div class="toolbar">
+          <label class="language-label" for="languageSelect" data-i18n="languageLabel">Language</label>
+          <select id="languageSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+      </nav>
+
+      <section class="hero-content" aria-labelledby="pageTitle">
+        <p class="eyebrow" data-i18n="eyebrow">San Gabriel Valley picks</p>
+        <h1 id="pageTitle" data-i18n="heroTitle">Find boba that matches your mood, distance, and budget.</h1>
+        <p class="hero-copy" data-i18n="heroCopy">
+          Choose a tea style, rating floor, and travel range. We will rank shops by fit, vibe, and price.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#selector" data-i18n="startButton">Start selecting</a>
+          <span class="hard-coded-chip">Updated April 26, 2026</span>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section id="selector" class="selector-shell" aria-labelledby="selectorTitle">
+        <div class="selector-heading">
+          <div>
+            <p class="section-kicker" data-i18n="selectorKicker">Preference selector</p>
+            <h2 id="selectorTitle" data-i18n="selectorTitle">Build your boba shortlist</h2>
+          </div>
+          <p id="resultCount" class="result-count">6 shops found</p>
+        </div>
+
+        <form class="filters" id="filters">
+          <label>
+            <span data-i18n="teaType">Tea type</span>
+            <select id="teaType">
+              <option value="any" data-i18n="anyTea">Any tea</option>
+              <option value="milk" data-i18n="milkTea">Milk tea</option>
+              <option value="fruit" data-i18n="fruitTea">Fruit tea</option>
+              <option value="cheese" data-i18n="cheeseTea">Cheese foam</option>
+            </select>
+          </label>
+
+          <label>
+            <span data-i18n="maxDistance">Max distance</span>
+            <select id="distance">
+              <option value="3">3 miles</option>
+              <option value="6" selected>6 miles</option>
+              <option value="10">10 miles</option>
+              <option value="20">20 miles</option>
+            </select>
+          </label>
+
+          <label>
+            <span data-i18n="minRating">Minimum rating</span>
+            <input id="rating" type="range" min="3.5" max="5" step="0.1" value="4.2" />
+            <strong id="ratingValue">4.2+</strong>
+          </label>
+
+          <label>
+            <span data-i18n="budget">Budget</span>
+            <select id="budget">
+              <option value="9" data-i18n="under9">Under $9.00</option>
+              <option value="12" selected data-i18n="under12">Under $12.00</option>
+              <option value="20" data-i18n="anyBudget">Any budget</option>
+            </select>
+          </label>
+        </form>
+      </section>
+
+      <section class="content-grid" aria-label="Boba recommendations">
+        <aside class="qa-panel">
+          <p class="section-kicker" data-i18n="qaKicker">Localization QA</p>
+          <h2 data-i18n="qaTitle">Intentional i18n bugs</h2>
+          <ul>
+            <li>Hard-coded English chips and store status text</li>
+            <li>US-only date, currency, miles, and address order</li>
+            <li>Fixed-width buttons that truncate expanded translations</li>
+            <li>Plural text uses English grammar for every language</li>
+            <li>Page direction never changes for RTL locales</li>
+          </ul>
+        </aside>
+
+        <section>
+          <div class="sort-row">
+            <strong data-i18n="recommended">Recommended for you</strong>
+            <button id="sortButton" type="button">Sort: Best Match</button>
+          </div>
+          <div id="shopGrid" class="shop-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="detailsDialog">
+      <button class="close-button" id="closeDialog" aria-label="Close">×</button>
+      <div id="dialogContent"></div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
