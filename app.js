@@ -91,6 +91,7 @@ const MESSAGE_FILES = {
   "en-US": "en-US.json",
   "fr-FR": "fr-FR.json",
   "ja-JP": "ja-JP.json",
+  "zh-CN": "zh-CN.json",
 };
 
 let locale = DEFAULT_LOCALE;
