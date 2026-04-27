@@ -1,14 +1,13 @@
 const shops = [
   {
     id: "sunright",
-    name: "Sunright Tea Studio",
-    city: "Arcadia",
-    address: "400 S Baldwin Ave, Arcadia, CA 91007",
+    nameKey: "shops.sunright.name",
+    cityKey: "shops.sunright.city",
+    locationKey: "shops.sunright.location",
     rating: 4.7,
-    distance: 2.4,
+    distanceMiles: 2.4,
     price: 6.95,
     types: ["milk", "fruit"],
-    vibe: "polished",
     image: "https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?auto=format&fit=crop&w=700&q=80",
     descKey: "shops.sunright.description",
     bestForKey: "shops.sunright.bestFor",
@@ -16,14 +15,13 @@ const shops = [
   },
   {
     id: "half",
-    name: "Half & Half Tea Express",
-    city: "San Gabriel",
-    address: "120 N San Gabriel Blvd, San Gabriel, CA 91775",
+    nameKey: "shops.half.name",
+    cityKey: "shops.half.city",
+    locationKey: "shops.half.location",
     rating: 4.5,
-    distance: 4.1,
+    distanceMiles: 4.1,
     price: 7.5,
     types: ["milk", "cheese"],
-    vibe: "classic",
     image: "https://images.unsplash.com/photo-1558234469-50fc184d1cc9?auto=format&fit=crop&w=700&q=80",
     descKey: "shops.half.description",
     bestForKey: "shops.half.bestFor",
@@ -31,14 +29,13 @@ const shops = [
   },
   {
     id: "omomo",
-    name: "OMOMO Tea Shoppe",
-    city: "Chino Hills",
-    address: "3277 Grand Ave, Chino Hills, CA 91709",
+    nameKey: "shops.omomo.name",
+    cityKey: "shops.omomo.city",
+    locationKey: "shops.omomo.location",
     rating: 4.8,
-    distance: 18.2,
+    distanceMiles: 18.2,
     price: 8.75,
     types: ["milk", "cheese"],
-    vibe: "destination",
     image: "https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=700&q=80",
     descKey: "shops.omomo.description",
     bestForKey: "shops.omomo.bestFor",
@@ -46,14 +43,13 @@ const shops = [
   },
   {
     id: "yi-fang",
-    name: "Yi Fang Taiwan Fruit Tea",
-    city: "Alhambra",
-    address: "33 E Main St, Alhambra, CA 91801",
+    nameKey: "shops.yiFang.name",
+    cityKey: "shops.yiFang.city",
+    locationKey: "shops.yiFang.location",
     rating: 4.4,
-    distance: 5.3,
+    distanceMiles: 5.3,
     price: 6.8,
     types: ["fruit"],
-    vibe: "bright",
     image: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=700&q=80",
     descKey: "shops.yiFang.description",
     bestForKey: "shops.yiFang.bestFor",
@@ -61,14 +57,13 @@ const shops = [
   },
   {
     id: "chicha",
-    name: "CHICHA San Chen",
-    city: "Pasadena",
-    address: "70 W Green St, Pasadena, CA 91105",
+    nameKey: "shops.chicha.name",
+    cityKey: "shops.chicha.city",
+    locationKey: "shops.chicha.location",
     rating: 4.6,
-    distance: 7.6,
+    distanceMiles: 7.6,
     price: 8.25,
     types: ["milk", "fruit"],
-    vibe: "tea-forward",
     image: "https://images.unsplash.com/photo-1525385133512-2f3bdd039054?auto=format&fit=crop&w=700&q=80",
     descKey: "shops.chicha.description",
     bestForKey: "shops.chicha.bestFor",
@@ -76,14 +71,13 @@ const shops = [
   },
   {
     id: "odd-one-out",
-    name: "Odd One Out Tea",
-    city: "Pasadena",
-    address: "46 E Colorado Blvd, Pasadena, CA 91105",
+    nameKey: "shops.oddOneOut.name",
+    cityKey: "shops.oddOneOut.city",
+    locationKey: "shops.oddOneOut.location",
     rating: 4.3,
-    distance: 8.2,
+    distanceMiles: 8.2,
     price: 7.95,
     types: ["cheese", "fruit"],
-    vibe: "playful",
     image: "https://images.unsplash.com/photo-1595424441854-ef742e8f5359?auto=format&fit=crop&w=700&q=80",
     descKey: "shops.oddOneOut.description",
     bestForKey: "shops.oddOneOut.bestFor",
@@ -91,9 +85,19 @@ const shops = [
   },
 ];
 
-let locale = "en";
+const MILES_TO_KILOMETERS = 1.609344;
+const DEFAULT_LOCALE = "en-US";
+const MESSAGE_FILES = {
+  "en-US": "en-US.json",
+  "fr-FR": "fr-FR.json",
+  "ja-JP": "ja-JP.json",
+};
+
+let locale = DEFAULT_LOCALE;
 let messages = {};
+let formatConfig = {};
 let sortMode = "match";
+let activeDialogShopId = null;
 
 const els = {
   languageSelect: document.querySelector("#languageSelect"),
@@ -112,40 +116,85 @@ const els = {
 };
 
 async function loadLocale(nextLocale) {
-  locale = nextLocale;
-  const baseResponse = await fetch("en_US.json");
-  const baseMessages = await baseResponse.json();
+  locale = MESSAGE_FILES[nextLocale] ? nextLocale : DEFAULT_LOCALE;
+  const baseMessages = await fetchMessages(DEFAULT_LOCALE);
+  const localeMessages = locale === DEFAULT_LOCALE ? {} : await fetchMessages(locale);
 
-  if (nextLocale === "en_US") {
-    messages = baseMessages;
-  } else {
-    const localeResponse = await fetch(`locales/${nextLocale}.json`);
-    const localeMessages = await localeResponse.json();
-    messages = { ...baseMessages, ...localeMessages };
-  }
+  messages = { ...baseMessages, ...localeMessages };
+  formatConfig = {
+    ...baseMessages._format,
+    ...localeMessages._format,
+  };
 
-  document.documentElement.lang = nextLocale;
+  document.documentElement.lang = locale;
+  document.documentElement.dir = formatConfig.direction || "ltr";
   document.title = t("app.meta.title");
-  // Intentional bug: direction is never updated for RTL languages.
 
+  applyStaticMessages();
+  render();
+}
+
+async function fetchMessages(localeCode) {
+  const response = await fetch(MESSAGE_FILES[localeCode]);
+  if (!response.ok) throw new Error(`Unable to load messages for ${localeCode}`);
+  return response.json();
+}
+
+function applyStaticMessages() {
   document.querySelectorAll("[data-i18n]").forEach((node) => {
-    const key = node.dataset.i18n;
-    if (messages[key]) node.textContent = messages[key];
+    node.textContent = t(node.dataset.i18n);
   });
 
   document.querySelectorAll("[data-i18n-attr]").forEach((node) => {
     node.dataset.i18nAttr.split(",").forEach((pair) => {
       const [attr, key] = pair.split(":");
-      if (messages[key]) node.setAttribute(attr, messages[key]);
+      node.setAttribute(attr, t(key));
     });
   });
 
-  render();
+  document.querySelectorAll('[data-i18n-format="distanceOption"]').forEach((node) => {
+    node.textContent = formatDistance(Number(node.dataset.distance));
+  });
+
+  document.querySelectorAll('[data-i18n-format="budgetOption"]').forEach((node) => {
+    node.textContent = t("filters.budget.underAmount", { amount: formatCurrency(Number(node.dataset.budget)) });
+  });
 }
 
 function t(key, values = {}) {
   const template = messages[key] || key;
   return template.replace(/\{(\w+)\}/g, (_, token) => values[token] ?? `{${token}}`);
+}
+
+function formatNumber(value, options = {}) {
+  return new Intl.NumberFormat(locale, options).format(value);
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: formatConfig.currency,
+    currencyDisplay: "symbol",
+  }).format(value);
+}
+
+function formatDate(value, options = { dateStyle: "medium" }) {
+  return new Intl.DateTimeFormat(locale, options).format(new Date(value));
+}
+
+function formatDistance(miles) {
+  const unit = formatConfig.distanceUnit || "mile";
+  const value = unit === "kilometer" ? miles * MILES_TO_KILOMETERS : miles;
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: value >= 10 ? 0 : 1,
+    style: "unit",
+    unit,
+    unitDisplay: "short",
+  }).format(value);
+}
+
+function formatRating(value) {
+  return formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 function getFilters() {
@@ -161,57 +210,57 @@ function getMatches() {
   const filters = getFilters();
   const list = shops.filter((shop) => {
     const teaMatch = filters.teaType === "any" || shop.types.includes(filters.teaType);
-    return teaMatch && shop.distance <= filters.maxDistance && shop.rating >= filters.minRating && shop.price <= filters.budget;
+    return teaMatch && shop.distanceMiles <= filters.maxDistance && shop.rating >= filters.minRating && shop.price <= filters.budget;
   });
 
   return list.sort((a, b) => {
     if (sortMode === "rating") return b.rating - a.rating;
-    if (sortMode === "distance") return a.distance - b.distance;
+    if (sortMode === "distance") return a.distanceMiles - b.distanceMiles;
     return score(b) - score(a);
   });
 }
 
 function score(shop) {
   const filters = getFilters();
-  const distanceScore = Math.max(0, filters.maxDistance - shop.distance);
+  const distanceScore = Math.max(0, filters.maxDistance - shop.distanceMiles);
   const priceScore = Math.max(0, filters.budget - shop.price);
   return shop.rating * 5 + distanceScore + priceScore;
 }
 
 function render() {
-  els.ratingValue.textContent = `${Number(els.rating.value).toFixed(1)}+`;
+  const rating = Number(els.rating.value);
   const matches = getMatches();
-  els.resultCount.textContent = t("results.count", { count: matches.length });
+  els.ratingValue.textContent = t("filters.rating.minimumValue", { rating: formatRating(rating) });
+  els.resultCount.textContent = t(matches.length === 1 ? "results.count.one" : "results.count.other", { count: formatNumber(matches.length) });
   els.sortButton.textContent = t("sort.button", { sortLabel: t(`sort.mode.${sortMode}`) });
-  els.updatedChip.textContent = t("hero.updatedChip", { date: "April 26, 2026" });
+  els.updatedChip.textContent = t("hero.updatedChip", { date: formatDate("2026-04-26T12:00:00-07:00") });
 
   els.shopGrid.innerHTML = matches.map((shop) => createCard(shop)).join("");
   document.querySelectorAll("[data-shop-id]").forEach((button) => {
     button.addEventListener("click", () => openDetails(button.dataset.shopId));
   });
+
+  if (els.dialog.open && activeDialogShopId) openDetails(activeDialogShopId, false);
 }
 
 function createCard(shop) {
-  // Locale-sensitive: this is intentionally hard-coded to en-US for QA.
-  const updated = new Date(shop.updated).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  const distance = t("units.distanceMiles", { distance: shop.distance });
-  const price = `$${shop.price.toFixed(2)}`;
+  const updated = formatDate(shop.updated);
+  const distance = formatDistance(shop.distanceMiles);
+  const price = formatCurrency(shop.price);
+  const rating = formatRating(shop.rating);
+  const shopName = t(shop.nameKey);
 
   return `
     <article class="shop-card">
-      <img src="${shop.image}" alt="${t("shop.imageAlt", { shopName: shop.name })}">
+      <img src="${shop.image}" alt="${t("shop.imageAlt", { shopName })}">
       <div class="shop-body">
         <div class="shop-meta">
-          <span>★ ${shop.rating.toFixed(1)}</span>
-          <span>•</span>
-          <span>${distance}</span>
+          <span>${t("shop.ratingCompact", { rating })}</span>
+          <span aria-hidden="true">•</span>
+          <span>${t("shop.distanceAway", { distance })}</span>
           <span class="status">${t("shop.status.openNow")}</span>
         </div>
-        <h3 title="${shop.name}">${shop.name}</h3>
+        <h3 title="${shopName}">${shopName}</h3>
         <p class="shop-desc">${t(shop.descKey)}</p>
         <div class="card-footer">
           <span class="price">${t("shop.priceAverage", { price })}</span>
@@ -223,23 +272,26 @@ function createCard(shop) {
   `;
 }
 
-function openDetails(shopId) {
+function openDetails(shopId, showDialog = true) {
   const shop = shops.find((item) => item.id === shopId);
   if (!shop) return;
+  activeDialogShopId = shopId;
+  const shopName = t(shop.nameKey);
 
   els.dialogContent.innerHTML = `
-    <h2>${shop.name}</h2>
+    <h2>${shopName}</h2>
     <p class="dialog-facts">
       ${t("dialog.shopFacts", {
         bestFor: t(shop.bestForKey),
-        price: `$${shop.price.toFixed(2)} USD`,
-        address: shop.address,
-        rating: shop.rating.toFixed(1),
+        price: formatCurrency(shop.price),
+        location: t(shop.locationKey),
+        rating: formatRating(shop.rating),
       })}
     </p>
     <button class="primary-link" type="button">${t("dialog.addToPlanButton")}</button>
   `;
-  els.dialog.showModal();
+
+  if (showDialog) els.dialog.showModal();
 }
 
 ["change", "input"].forEach((eventName) => {
@@ -249,10 +301,13 @@ function openDetails(shopId) {
 });
 
 els.languageSelect.addEventListener("change", (event) => loadLocale(event.target.value));
-els.closeDialog.addEventListener("click", () => els.dialog.close());
+els.closeDialog.addEventListener("click", () => {
+  activeDialogShopId = null;
+  els.dialog.close();
+});
 els.sortButton.addEventListener("click", () => {
   sortMode = sortMode === "match" ? "rating" : sortMode === "rating" ? "distance" : "match";
   render();
 });
 
-loadLocale("en_US");
+loadLocale(DEFAULT_LOCALE);

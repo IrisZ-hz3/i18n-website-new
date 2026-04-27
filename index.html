@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,14 +8,14 @@
   </head>
   <body>
     <header class="hero">
-      <nav class="topbar" data-i18n-attr="aria-label:nav.primary.ariaLabel" aria-label="Primary navigation">
+      <nav class="topbar" data-i18n-attr="aria-label:nav.primary.ariaLabel">
         <a class="brand" href="#" data-i18n="app.brand"></a>
         <div class="toolbar">
           <label class="language-label" for="languageSelect" data-i18n="controls.language.label"></label>
-          <select id="languageSelect" data-i18n-attr="aria-label:controls.language.ariaLabel" aria-label="Language">
-            <option value="en_US" data-i18n="language.en_US"></option>
-            <option value="fr" data-i18n="language.fr"></option>
-            <option value="ja" data-i18n="language.ja"></option>
+          <select id="languageSelect" data-i18n-attr="aria-label:controls.language.ariaLabel">
+            <option value="en-US" data-i18n="language.en-US"></option>
+            <option value="fr-FR" data-i18n="language.fr-FR"></option>
+            <option value="ja-JP" data-i18n="language.ja-JP"></option>
           </select>
         </div>
       </nav>
@@ -55,40 +55,40 @@
           <label>
             <span data-i18n="filters.distance.label"></span>
             <select id="distance">
-              <option value="3" data-i18n="filters.distance.option3"></option>
-              <option value="6" selected data-i18n="filters.distance.option6"></option>
-              <option value="10" data-i18n="filters.distance.option10"></option>
-              <option value="20" data-i18n="filters.distance.option20"></option>
+              <option value="3" data-i18n-format="distanceOption" data-distance="3"></option>
+              <option value="6" selected data-i18n-format="distanceOption" data-distance="6"></option>
+              <option value="10" data-i18n-format="distanceOption" data-distance="10"></option>
+              <option value="20" data-i18n-format="distanceOption" data-distance="20"></option>
             </select>
           </label>
 
           <label>
             <span data-i18n="filters.rating.label"></span>
             <input id="rating" type="range" min="3.5" max="5" step="0.1" value="4.2" />
-            <strong id="ratingValue">4.2+</strong>
+            <strong id="ratingValue"></strong>
           </label>
 
           <label>
             <span data-i18n="filters.budget.label"></span>
             <select id="budget">
-              <option value="9" data-i18n="filters.budget.under9"></option>
-              <option value="12" selected data-i18n="filters.budget.under12"></option>
+              <option value="9" data-i18n-format="budgetOption" data-budget="9"></option>
+              <option value="12" selected data-i18n-format="budgetOption" data-budget="12"></option>
               <option value="20" data-i18n="filters.budget.any"></option>
             </select>
           </label>
         </form>
       </section>
 
-      <section class="content-grid" data-i18n-attr="aria-label:recommendations.ariaLabel" aria-label="Boba recommendations">
+      <section class="content-grid" data-i18n-attr="aria-label:recommendations.ariaLabel">
         <aside class="qa-panel">
           <p class="section-kicker" data-i18n="qa.kicker"></p>
           <h2 data-i18n="qa.title"></h2>
           <ul>
-            <li data-i18n="qa.bug.hardCoded"></li>
-            <li data-i18n="qa.bug.localeFormats"></li>
-            <li data-i18n="qa.bug.textExpansion"></li>
-            <li data-i18n="qa.bug.plurals"></li>
-            <li data-i18n="qa.bug.direction"></li>
+            <li data-i18n="qa.check.externalized"></li>
+            <li data-i18n="qa.check.localeFormats"></li>
+            <li data-i18n="qa.check.textExpansion"></li>
+            <li data-i18n="qa.check.plurals"></li>
+            <li data-i18n="qa.check.direction"></li>
           </ul>
         </aside>
 
@@ -103,7 +103,7 @@
     </main>
 
     <dialog id="detailsDialog">
-      <button class="close-button" id="closeDialog" data-i18n-attr="aria-label:dialog.close.ariaLabel" aria-label="Close">x</button>
+      <button class="close-button" id="closeDialog" data-i18n-attr="aria-label:dialog.close.ariaLabel">x</button>
       <div id="dialogContent"></div>
     </dialog>
 
