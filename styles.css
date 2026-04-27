@@ -175,8 +175,7 @@ main {
   justify-content: space-between;
 }
 
-.selector-heading h2,
-.qa-panel h2 {
+.selector-heading h2 {
   font-size: 1.5rem;
   margin-bottom: 0;
 }
@@ -213,26 +212,9 @@ main {
   width: 100%;
 }
 
-.content-grid {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(240px, 310px) 1fr;
+.recommendations {
   margin: 0 auto;
   max-width: 1180px;
-}
-
-.qa-panel {
-  background: #143c39;
-  border-radius: 8px;
-  color: #fffdf8;
-  padding: 24px;
-}
-
-.qa-panel ul {
-  color: rgba(255, 253, 248, 0.84);
-  line-height: 1.55;
-  margin: 18px 0 0;
-  padding-left: 20px;
 }
 
 .sort-row {
@@ -365,7 +347,6 @@ dialog::backdrop {
 
 @media (max-width: 900px) {
   .filters,
-  .content-grid,
   .shop-grid {
     grid-template-columns: 1fr;
   }
